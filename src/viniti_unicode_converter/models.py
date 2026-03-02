@@ -14,6 +14,7 @@ class ConverterConfig:
     mode: ConverterMode
     skip_ris_fields: tuple[str, ...]
     mapping_csv_path: Path
+    diacritics_csv_path: Path | None
     failed_output_path: Path
     log_path: Path
     unresolved_marker: str
@@ -23,7 +24,8 @@ class ConverterConfig:
         return ConverterConfig(
             mode="normal",
             skip_ris_fields=("UR", "DO"),
-            mapping_csv_path=Path("data/raw/ABC_UCODE.csv"),
+            mapping_csv_path=Path("data/raw/ABC_CONVERT_UNICODE_VIEW1.csv"),
+            diacritics_csv_path=None,
             failed_output_path=Path("data/converter/failed_conversions.jsonl"),
             log_path=Path("data/converter/converter.log"),
             unresolved_marker="[[UNRESOLVED: {fragment}]]",
@@ -91,6 +93,17 @@ def _config_from_dict(raw: dict[str, Any], base_dir: Path) -> ConverterConfig:
     failed_output_path = _resolve_path(base_dir, failed_output_raw)
     log_path = _resolve_path(base_dir, log_path_raw)
 
+    diacritics_csv_raw = raw.get("diacritics_csv_path", None)
+    diacritics_csv_path: Path | None
+    if diacritics_csv_raw is None or diacritics_csv_raw == "":
+        diacritics_csv_path = None
+    elif isinstance(diacritics_csv_raw, str):
+        diacritics_csv_path = _resolve_path(base_dir, diacritics_csv_raw.strip())
+    else:
+        raise ValueError(
+            "Invalid config value 'diacritics_csv_path'. Expected: string path or empty."
+        )
+
     unresolved_marker_raw = raw.get("unresolved_marker", defaults.unresolved_marker)
     if not isinstance(unresolved_marker_raw, str) or not unresolved_marker_raw.strip():
         raise ValueError(
@@ -105,6 +118,7 @@ def _config_from_dict(raw: dict[str, Any], base_dir: Path) -> ConverterConfig:
         mode=mode,
         skip_ris_fields=skip_ris_fields,
         mapping_csv_path=mapping_csv_path,
+        diacritics_csv_path=diacritics_csv_path,
         failed_output_path=failed_output_path,
         log_path=log_path,
         unresolved_marker=unresolved_marker,
