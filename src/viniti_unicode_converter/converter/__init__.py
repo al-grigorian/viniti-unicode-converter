@@ -179,11 +179,11 @@ def decode_uni_code(raw: str) -> str:
 
     hex_match = _HEX_ENTITY_RE.match(value)
     if hex_match:
-        return chr(int(hex_match.group(1), 16))
+        return html.unescape(f"&#x{hex_match.group(1)};")
 
     dec_match = _DEC_ENTITY_RE.match(value)
     if dec_match:
-        return chr(int(dec_match.group(1), 10))
+        return html.unescape(f"&#{dec_match.group(1)};")
 
     if _NAMED_ENTITY_RE.match(value):
         return html.unescape(value)
