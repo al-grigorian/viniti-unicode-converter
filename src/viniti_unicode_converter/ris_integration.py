@@ -6,7 +6,7 @@ from pathlib import Path
 
 from viniti_unicode_converter.converter import convert_text
 from viniti_unicode_converter.logging_setup import FailedConversionWriter
-from viniti_unicode_converter.mapping import load_mapping
+from viniti_unicode_converter.mapping import DiacriticsTable, load_diacritics, load_mapping
 from viniti_unicode_converter.models import ConverterConfig
 
 _RIS_TAG_RE = re.compile(r"^([A-Z0-9]{2})  - ?(.*)$")
@@ -22,6 +22,9 @@ def convert_ris_file(
         raise FileNotFoundError(f"Input RIS file not found: {input_path}")
 
     mapping = load_mapping(config.mapping_csv_path, logger)
+    diacritics: DiacriticsTable | None = None
+    if config.diacritics_csv_path is not None and config.diacritics_csv_path.exists():
+        diacritics = load_diacritics(config.diacritics_csv_path, logger)
     fail_writer = FailedConversionWriter(config.failed_output_path)
     output_path.parent.mkdir(parents=True, exist_ok=True)
 
@@ -57,6 +60,7 @@ def convert_ris_file(
                 ris_tag=current_tag,
                 mode=config.mode,
                 unresolved_marker=config.unresolved_marker,
+                diacritics=diacritics,
             )
             if converted_value != raw_value:
                 converted_fields += 1
@@ -79,6 +83,7 @@ def convert_ris_file(
             ris_tag=current_tag,
             mode=config.mode,
             unresolved_marker=config.unresolved_marker,
+            diacritics=diacritics,
         )
         if converted_continuation != body:
             converted_fields += 1

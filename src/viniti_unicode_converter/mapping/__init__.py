@@ -5,8 +5,6 @@ import logging
 from dataclasses import dataclass
 from pathlib import Path
 
-_DIACRITICS_SECOND_CHARS = frozenset({":", "-", ".", "3", "0", "4", "7", "6", "1", "2", "8", "E"})
-
 
 @dataclass(slots=True, frozen=True)
 class MappingTable:
@@ -154,63 +152,6 @@ def load_diacritics(csv_path: Path, logger: logging.Logger) -> DiacriticsTable:
     return DiacriticsTable(overlay_to_fixed=overlay_to_fixed, fixed_to_overlay=fixed_to_overlay)
 
 
-def derive_diacritics_from_mapping(mapping: MappingTable, logger: logging.Logger) -> DiacriticsTable:
-    """Строит таблицу диакритов из основной mapping-таблицы.
-
-    Логика повторяет серверную процедуру fill_ABC_DIACRITS:
-    fixed_code вида "~:u" -> overlay_code вида "u~J:".
-    """
-    overlay_to_fixed: dict[str, str] = {}
-    fixed_to_overlay: dict[str, str] = {}
-
-    duplicate_overlay = 0
-    duplicate_fixed = 0
-
-    for fixed_code in mapping.map:
-        if not _is_fixed_diacritic_code(fixed_code):
-            continue
-
-        overlay_code = _to_overlay_code(fixed_code)
-
-        if overlay_code in overlay_to_fixed:
-            duplicate_overlay += 1
-        overlay_to_fixed[overlay_code] = fixed_code
-
-        if fixed_code in fixed_to_overlay:
-            duplicate_fixed += 1
-        else:
-            fixed_to_overlay[fixed_code] = overlay_code
-
-    logger.info(
-        "Derived diacritics entries from mapping: %s (duplicate overlay: %s, duplicate fixed: %s)",
-        len(overlay_to_fixed),
-        duplicate_overlay,
-        duplicate_fixed,
-    )
-    return DiacriticsTable(overlay_to_fixed=overlay_to_fixed, fixed_to_overlay=fixed_to_overlay)
-
-
-def resolve_diacritics_table(
-    mapping: MappingTable,
-    csv_path: Path | None,
-    logger: logging.Logger,
-) -> DiacriticsTable | None:
-    """Возвращает таблицу диакритов из CSV или, при отсутствии файла, строит её из mapping."""
-    if csv_path is not None:
-        if csv_path.exists():
-            return load_diacritics(csv_path, logger)
-        logger.warning(
-            "Diacritics CSV is configured but missing: %s. Falling back to derive from mapping.",
-            csv_path,
-        )
-
-    derived = derive_diacritics_from_mapping(mapping, logger)
-    if not derived.overlay_to_fixed:
-        logger.info("No derived diacritics found in mapping; canonization will be skipped.")
-        return None
-    return derived
-
-
 def _read_text(path: Path) -> str:
     for encoding in ("utf-8-sig", "utf-8", "cp1251"):
         try:
@@ -226,12 +167,4 @@ def _detect_delimiter(text: str) -> str:
         return csv.Sniffer().sniff(sample, delimiters=";,").delimiter
     except csv.Error:
         return ";"
-
-
-def _is_fixed_diacritic_code(value: str) -> bool:
-    return len(value) == 3 and value[0] == "~" and value[1] in _DIACRITICS_SECOND_CHARS
-
-
-def _to_overlay_code(fixed_code: str) -> str:
-    return f"{fixed_code[2]}~J{fixed_code[1]}"
 

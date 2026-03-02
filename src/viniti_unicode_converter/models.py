@@ -25,7 +25,7 @@ class ConverterConfig:
             mode="normal",
             skip_ris_fields=("UR", "DO"),
             mapping_csv_path=Path("data/raw/ABC_CONVERT_UNICODE_VIEW1.csv"),
-            diacritics_csv_path=None,
+            diacritics_csv_path=Path("data/raw/ABC_DIACRITS.csv"),
             failed_output_path=Path("data/converter/failed_conversions.jsonl"),
             log_path=Path("data/converter/converter.log"),
             unresolved_marker="[[UNRESOLVED: {fragment}]]",
@@ -94,9 +94,11 @@ def _config_from_dict(raw: dict[str, Any], base_dir: Path) -> ConverterConfig:
     log_path = _resolve_path(base_dir, log_path_raw)
 
     diacritics_csv_raw = raw.get("diacritics_csv_path", None)
+    default_diacritics_path = _resolve_path(base_dir, str(defaults.diacritics_csv_path))
     diacritics_csv_path: Path | None
     if diacritics_csv_raw is None or diacritics_csv_raw == "":
-        diacritics_csv_path = None
+        # Автоматически подхватываем таблицу диакритов из стандартного пути, если файл существует.
+        diacritics_csv_path = default_diacritics_path if default_diacritics_path.exists() else None
     elif isinstance(diacritics_csv_raw, str):
         diacritics_csv_path = _resolve_path(base_dir, diacritics_csv_raw.strip())
     else:

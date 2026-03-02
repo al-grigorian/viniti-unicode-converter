@@ -42,3 +42,4 @@ class FailedConversionWriter:
         with self._path.open("a", encoding="utf-8") as file:
             file.write(json.dumps(event.to_dict(), ensure_ascii=False) + "\n")
         self.count += 1
+

@@ -5,7 +5,7 @@ from pathlib import Path
 
 from viniti_unicode_converter.converter import convert_text
 from viniti_unicode_converter.logging_setup import FailedConversionWriter, setup_logger
-from viniti_unicode_converter.mapping import load_mapping
+from viniti_unicode_converter.mapping import DiacriticsTable, load_diacritics, load_mapping
 from viniti_unicode_converter.models import load_config
 from viniti_unicode_converter.ris_integration import convert_ris_file
 
@@ -68,6 +68,9 @@ def main(argv: list[str] | None = None) -> int:
     if args.command == "convert-text":
         mapping = load_mapping(config.mapping_csv_path, logger)
         fail_writer = FailedConversionWriter(config.failed_output_path)
+        diacritics: DiacriticsTable | None = None
+        if config.diacritics_csv_path is not None and config.diacritics_csv_path.exists():
+            diacritics = load_diacritics(config.diacritics_csv_path, logger)
         result = convert_text(
             text=args.text,
             mapping=mapping,
@@ -76,6 +79,7 @@ def main(argv: list[str] | None = None) -> int:
             ris_tag=args.tag,
             mode=config.mode,
             unresolved_marker=config.unresolved_marker,
+            diacritics=diacritics,
         )
         _safe_print(result)
         return 0
