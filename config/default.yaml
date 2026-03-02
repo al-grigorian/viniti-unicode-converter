@@ -1,0 +1,10 @@
+mode: normal
+skip_ris_fields:
+  - UR
+  - DO
+mapping_csv_path: data/raw/ABC_CONVERT_UNICODE_VIEW1_normalized.csv
+diacritics_csv_path:
+failed_output_path: data/converter/failed_conversions.jsonl
+log_path: data/converter/converter.log
+# Формат маркера для неконвертируемых фрагментов. Плейсхолдер {fragment} заменяется на сам фрагмент.
+unresolved_marker: "[[UNRESOLVED: {fragment}]]"

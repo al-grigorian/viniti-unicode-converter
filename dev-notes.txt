@@ -1,0 +1,15 @@
+Список веток Git:
+
+main                    — стабильная версия, только мерж из feature/release
+│
+├── develop             — интеграционная ветка для текущей разработки (опционально)
+│
+├── feature/config-unresolved-marker   — конфиг и модель маркера неконвертируемых
+├── feature/mapping-diacritics        — загрузка ABC_DIACRITS и API mapping
+├── feature/converter-canonize        — канонизация диакритов в конвертере
+├── feature/converter-unresolved-marker — маркирование [[UNRESOLVED: ...]] в выводе
+├── feature/integration-ris-module    — вынос RIS в integration/ris.py
+├── feature/tests-unit                — unit-тесты (mapping, canonize, converter)
+├── feature/tests-integration         — интеграционные тесты RIS
+│
+└── release/v1.0-tz-v5                — сборка версии по ТЗ V5 (мерж фич, тегирование)
