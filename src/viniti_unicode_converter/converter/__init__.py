@@ -5,7 +5,7 @@ import logging
 import re
 
 from viniti_unicode_converter.logging_setup import FailedConversionWriter
-from viniti_unicode_converter.mapping import MappingTable
+from viniti_unicode_converter.mapping import DiacriticsTable, MappingTable
 from viniti_unicode_converter.models import ConverterMode, FailedConversion
 
 FREE_TEXT_MARKER = "_\u0401"
@@ -23,9 +23,13 @@ def convert_text(
     ris_tag: str | None = None,
     mode: ConverterMode = "normal",
     unresolved_marker: str = "[[UNRESOLVED: {fragment}]]",
+    diacritics: DiacriticsTable | None = None,
 ) -> str:
     if mode == "legacy":
         return text
+
+    if diacritics is not None:
+        text = _canonize_diacritics(text, diacritics)
 
     output: list[str] = []
     open_indexes: list[tuple[str, int, int]] = []
@@ -122,6 +126,50 @@ def convert_text(
             ris_tag,
         )
     return "".join(output)
+
+
+def _canonize_diacritics(text: str, diacritics: DiacriticsTable) -> str:
+    """Заменяет наезжающие диакриты на фиксированные коды.
+
+    Канонизация выполняется только в части текста ДО маркера свободного текста,
+    чтобы не затрагивать фрагменты, которые должны копироваться как есть.
+    """
+    if not diacritics.overlay_to_fixed:
+        return text
+
+    marker_pos = text.find(FREE_TEXT_MARKER)
+    if marker_pos == -1:
+        head = text
+        tail = ""
+    else:
+        head = text[:marker_pos]
+        tail = text[marker_pos:]
+
+    max_len = max(len(key) for key in diacritics.overlay_to_fixed)
+    result: list[str] = []
+    cursor = 0
+
+    while cursor < len(head):
+        max_window = min(max_len, len(head) - cursor)
+        replaced = False
+
+        for size in range(max_window, 0, -1):
+            candidate = head[cursor : cursor + size]
+            fixed = diacritics.overlay_to_fixed.get(candidate)
+            if fixed is None:
+                continue
+            result.append(fixed)
+            cursor += size
+            replaced = True
+            break
+
+        if replaced:
+            continue
+
+        result.append(head[cursor])
+        cursor += 1
+
+    return "".join(result) + tail
 
 
 def decode_uni_code(raw: str) -> str:
