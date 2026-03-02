@@ -16,3 +16,11 @@
 2026-03-02 16:25:58 | WARNING | Skipped malformed mapping rows: 1 (example rows: 4)
 2026-03-02 16:25:58 | INFO | Loaded mapping entries: 468 (skipped empty: 1, skipped malformed: 1), max key length: 3
 2026-03-02 16:25:58 | INFO | Loaded diacritics entries: 151 (skipped empty: 0, duplicate overlay: 0, duplicate fixed: 0)
+2026-03-02 16:47:53 | WARNING | Skipped mapping rows with empty symbol_str/uni_code: 1
+2026-03-02 16:47:53 | WARNING | Skipped mapping rows with empty symbol_str/uni_code: 1
+2026-03-02 16:47:53 | WARNING | Skipped malformed mapping rows: 1 (example rows: 4)
+2026-03-02 16:47:53 | WARNING | Skipped malformed mapping rows: 1 (example rows: 4)
+2026-03-02 16:47:53 | INFO | Loaded mapping entries: 468 (skipped empty: 1, skipped malformed: 1), max key length: 3
+2026-03-02 16:47:53 | INFO | Loaded mapping entries: 468 (skipped empty: 1, skipped malformed: 1), max key length: 3
+2026-03-02 16:47:53 | INFO | Loaded diacritics entries: 151 (skipped empty: 0, duplicate overlay: 0, duplicate fixed: 0)
+2026-03-02 16:47:53 | INFO | Loaded diacritics entries: 151 (skipped empty: 0, duplicate overlay: 0, duplicate fixed: 0)

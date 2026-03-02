@@ -6,7 +6,7 @@ authors = [
     {name = "grSashha",email = "alx050@mail.ru"}
 ]
 license = {text = "MIT"}
-readme = "README.md"
+readme = "README.ru.md"
 requires-python = ">=3.13"
 dependencies = [
     "PyYAML>=6.0.2,<7.0.0",

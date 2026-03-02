@@ -1,12 +1,14 @@
 import argparse
 import json
 import sys
+from dataclasses import replace
 from pathlib import Path
+from typing import cast
 
 from viniti_unicode_converter.converter import convert_text
 from viniti_unicode_converter.logging_setup import FailedConversionWriter, setup_logger
 from viniti_unicode_converter.mapping import DiacriticsTable, load_diacritics, load_mapping
-from viniti_unicode_converter.models import load_config
+from viniti_unicode_converter.models import ConverterMode, load_config
 from viniti_unicode_converter.ris_integration import convert_ris_file
 
 
@@ -28,6 +30,12 @@ def build_arg_parser() -> argparse.ArgumentParser:
         default="config/default.yaml",
         help="Path to YAML config file.",
     )
+    convert_ris_parser.add_argument(
+        "--mode",
+        choices=("normal", "legacy"),
+        default=None,
+        help="Override converter mode from config.",
+    )
 
     convert_text_parser = subparsers.add_parser(
         "convert-text",
@@ -44,6 +52,12 @@ def build_arg_parser() -> argparse.ArgumentParser:
         default="config/default.yaml",
         help="Path to YAML config file.",
     )
+    convert_text_parser.add_argument(
+        "--mode",
+        choices=("normal", "legacy"),
+        default=None,
+        help="Override converter mode from config.",
+    )
 
     return parser
 
@@ -53,6 +67,8 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
 
     config = load_config(args.config)
+    if args.mode is not None:
+        config = replace(config, mode=cast(ConverterMode, args.mode))
     logger = setup_logger(config.log_path)
 
     if args.command == "convert-ris":
