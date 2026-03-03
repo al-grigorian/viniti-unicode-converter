@@ -28,36 +28,75 @@ Python CLI-модуль для преобразования кодов алфа�
 ## Технологический стек
 
 - Python `>=3.13`
-- Poetry
+- pip + `requirements.txt`
 - PyYAML
 
 ## Быстрый старт
 
-### 1. Установка зависимостей
+### 1. Создайте виртуальное окружение
 
 ```bash
-poetry install
+python3 -m venv .venv
 ```
 
-### 2. Базовая конвертация RIS
+### 2. Активируйте виртуальное окружение
+
+macOS / Linux:
 
 ```bash
-poetry run python src/cli.py convert-ris \
+source .venv/bin/activate
+```
+
+Windows (PowerShell):
+
+```powershell
+.venv\Scripts\Activate.ps1
+```
+
+Windows (cmd):
+
+```bat
+.venv\Scripts\activate.bat
+```
+
+Выход из виртуального окружения:
+
+```bash
+deactivate
+```
+
+### 3. Установите зависимости
+
+```bash
+python -m pip install -r requirements.txt
+```
+
+Если `python` не найден, используйте:
+
+```powershell
+py -m pip install -r requirements.txt
+```
+
+### 4. Базовая конвертация RIS
+
+```bash
+python src/cli.py convert-ris \
   --input data/converter/input.ris \
   --output data/converter/output.ris \
-  --mode normal \
-  --config config/default.yaml
+  --mode normal
 ```
 
 Команда возвращает JSON-статистику (количество обработанных строк/полей и число ошибок конвертации).
 
-### 3. Конвертация отдельного текста
+При необходимости можно явно передать конфиг:
+`--config config/default.yaml`.
+
+### 5. Конвертация отдельного текста
 
 ```bash
-poetry run python src/cli.py convert-text \
+python src/cli.py convert-text \
   --text "H[2]O _a~:o" \
-  --mode normal \
-  --config config/default.yaml
+  --mode normal
 ```
 
 Ожидаемый результат:
@@ -69,10 +108,9 @@ H<sub>2</sub>O αö
 Пример legacy-режима:
 
 ```bash
-poetry run python src/cli.py convert-text \
+python src/cli.py convert-text \
   --text "H[2]O _a~:o" \
-  --mode legacy \
-  --config config/default.yaml
+  --mode legacy
 ```
 
 ## Конфигурация
@@ -100,13 +138,7 @@ poetry run python src/cli.py convert-text \
 Для генерации отдельного CSV-файла диакритов:
 
 ```bash
-PYTHONPATH=src poetry run python scripts/build_diacritics_csv.py
-```
-
-Дополнительный утилитарный скрипт нормализации `uni_code`:
-
-```bash
-poetry run python scripts/normalize_uni_code.py
+PYTHONPATH=src python scripts/build_diacritics_csv.py
 ```
 
 ## Архитектура
@@ -123,7 +155,6 @@ src/
 config/
   default.yaml
 scripts/
-  normalize_uni_code.py
   build_diacritics_csv.py
 data/
   raw/
