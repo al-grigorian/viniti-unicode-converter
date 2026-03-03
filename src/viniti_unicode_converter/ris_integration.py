@@ -34,7 +34,7 @@ def convert_ris_file(
     converted_fields = 0
     skipped_fields = 0
 
-    for line in lines:
+    for line_no, line in enumerate(lines, start=1):
         body, line_ending = _split_line_ending(line)
 
         if not body:
@@ -58,6 +58,7 @@ def convert_ris_file(
                 logger=logger,
                 fail_writer=fail_writer,
                 ris_tag=current_tag,
+                ris_line=line_no,
                 mode=config.mode,
                 unresolved_marker=config.unresolved_marker,
                 diacritics=diacritics,
@@ -81,6 +82,7 @@ def convert_ris_file(
             logger=logger,
             fail_writer=fail_writer,
             ris_tag=current_tag,
+            ris_line=line_no,
             mode=config.mode,
             unresolved_marker=config.unresolved_marker,
             diacritics=diacritics,

@@ -39,6 +39,7 @@ class FailedConversion:
     position: int
     reason: str
     ris_field: str | None = None
+    ris_line: int | None = None
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -47,6 +48,7 @@ class FailedConversion:
             "position": self.position,
             "reason": self.reason,
             "ris_field": self.ris_field,
+            "ris_line": self.ris_line,
         }
 
 

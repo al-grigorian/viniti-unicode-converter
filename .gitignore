@@ -1,5 +1,6 @@
 __pycache__/
 *.py[cod]
+.venv/
 data/converter/*.log
 data/converter/*.jsonl
 data/converter/*.ris
